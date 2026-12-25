@@ -1,0 +1,37 @@
+data:
+  seed: 42
+  num_accounts: 600
+  num_merchants: 80
+  num_devices: 500
+  num_benign_transactions: 8000
+  start_time: "2026-01-01T00:00:00Z"
+  duration_hours: 168.0
+  num_shared_device_rings: 6
+  num_mule_chains: 5
+  num_merchant_collusion_rings: 4
+  train_ratio: 0.6
+  val_ratio: 0.2
+  test_ratio: 0.2
+
+graph:
+  window_hours: 72.0
+  k_hops: 2
+  max_neighbors_per_hop: 25
+  hash_entities: false
+
+model:
+  gnn_hidden_dim: 64
+  gnn_embedding_dim: 32
+  gnn_epochs: 25
+  gnn_lr: 0.005
+  gnn_dropout: 0.2
+  xgb_n_estimators: 200
+  xgb_max_depth: 5
+  xgb_learning_rate: 0.08
+  risk_threshold: 0.50
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  artifact_dir: "artifacts/latest"
+  alert_log_path: "logs/alerts.jsonl"
