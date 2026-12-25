@@ -1,0 +1,42 @@
+services:
+  api:
+    build: .
+    container_name: graphguard-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    environment:
+      - GRAPHGUARD_ARTIFACT_DIR=/app/artifacts/latest
+      - GRAPHGUARD_ALERT_LOG_PATH=/app/logs/alerts.jsonl
+    volumes:
+      - graphguard_artifacts:/app/artifacts
+      - graphguard_logs:/app/logs
+    restart: unless-stopped
+
+  ui:
+    build: .
+    container_name: graphguard-ui
+    profiles: ["ui"]
+    command: ["streamlit", "run", "src/graphguard/ui/dashboard.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    ports:
+      - "8501:8501"
+    volumes:
+      - graphguard_artifacts:/app/artifacts
+      - graphguard_logs:/app/logs
+    depends_on:
+      - api
+
+  neo4j:
+    image: neo4j:5-community
+    container_name: graphguard-neo4j
+    profiles: ["neo4j"]
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-graphguard-dev-password}
+
+volumes:
+  graphguard_artifacts:
+  graphguard_logs:

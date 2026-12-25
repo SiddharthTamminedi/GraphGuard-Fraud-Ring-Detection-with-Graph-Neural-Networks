@@ -73,8 +73,10 @@ def main() -> None:
             "    svc.score_transaction(ev, include_explanation=True) for ev in ring_events\n"
             "]\n"
             "final = responses[-1]\n"
-            'print(f"Scored {final.transaction_id}: risk_score={final.risk_score:.4f}, '
-            'flagged={final.is_flagged}, latency={final.latency_ms:.2f} ms")\n'
+            "print(\n"
+            '    f"Scored {final.transaction_id}: risk_score={final.risk_score:.4f}, "\n'
+            '    f"flagged={final.is_flagged}, latency={final.latency_ms:.2f} ms"\n'
+            ")\n"
             'print("Summary:", final.explanation.summary)\n'
             "for fc in final.explanation.top_features:\n"
             '    print(f"  - {fc.feature}: value={fc.value}, contrib={fc.contribution:+.3f}")'
