@@ -90,7 +90,13 @@ def _generate_benign_events(
             )
         else:
             mer = str(rng.choice(merchants, p=merchant_probs))
-            channel = ChannelType.CARD_PRESENT if rng.random() < 0.35 else ChannelType.ECOMMERCE
+            r_ch = rng.random()
+            if r_ch < 0.30:
+                channel = ChannelType.CARD_PRESENT
+            elif r_ch < 0.80:
+                channel = ChannelType.ECOMMERCE
+            else:
+                channel = ChannelType.MOBILE_APP
             events.append(
                 TransactionEvent(
                     transaction_id=f"tx_b_{i:06d}",
