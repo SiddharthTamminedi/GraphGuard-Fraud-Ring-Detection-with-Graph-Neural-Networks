@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
@@ -28,6 +28,7 @@ class DataPipelineConfig(BaseModel):
     train_ratio: float = Field(default=0.6, gt=0.0, lt=1.0)
     val_ratio: float = Field(default=0.2, gt=0.0, lt=1.0)
     test_ratio: float = Field(default=0.2, gt=0.0, lt=1.0)
+    include_hard_negatives: bool = False
 
     @model_validator(mode="after")
     def validate_split_ratios(self) -> DataPipelineConfig:
@@ -38,8 +39,11 @@ class DataPipelineConfig(BaseModel):
 
 
 class ModelConfig(BaseModel):
-    """Hyperparameters for GraphSAGE + XGBoost training and inference."""
+    """Hyperparameters for GraphSAGE / HeteroGNN + XGBoost training and calibration."""
 
+    gnn_arch: Literal["graphsage_legacy", "graphsage_graph_only", "hetero_sage", "rgcn"] = (
+        "graphsage_legacy"
+    )
     gnn_hidden_dim: int = Field(default=64, ge=8)
     gnn_embedding_dim: int = Field(default=32, ge=4)
     gnn_epochs: int = Field(default=25, ge=1)
@@ -48,6 +52,10 @@ class ModelConfig(BaseModel):
     xgb_n_estimators: int = Field(default=200, ge=10)
     xgb_max_depth: int = Field(default=5, ge=1, le=16)
     xgb_learning_rate: float = Field(default=0.08, gt=0.0, le=1.0)
+    xgb_early_stopping_rounds: int = Field(default=25, ge=0)
+    oof_folds: int = Field(default=3, ge=2, le=10)
+    calibration_method: Literal["none", "platt", "isotonic"] = "platt"
+    alert_budget_per_1k: float | None = Field(default=None, gt=0.0, le=1000.0)
     risk_threshold: float = Field(default=0.50, ge=0.0, le=1.0)
 
 
@@ -58,6 +66,8 @@ class ApiConfig(BaseModel):
     port: int = Field(default=8000, ge=1, le=65535)
     artifact_dir: str = "artifacts/latest"
     alert_log_path: str = "logs/alerts.jsonl"
+    state_db_path: str | None = None
+    max_batch_size: int = Field(default=1000, ge=1, le=10_000)
 
 
 class AppConfig(BaseModel):
@@ -82,10 +92,14 @@ class GraphGuardSettings(BaseSettings):
     env: str = "development"
     log_level: str = "INFO"
     hash_salt: str = "graphguard-default-salt"
+    api_key: str | None = None
+    api_url: str | None = None
+    state_db_path: str | None = None
     window_hours: float = 72.0
     k_hops: int = 2
     max_neighbors: int = 25
     risk_threshold: float = 0.50
+    max_batch_size: int = 1000
     artifact_dir: str = "artifacts/latest"
     alert_log_path: str = "logs/alerts.jsonl"
 

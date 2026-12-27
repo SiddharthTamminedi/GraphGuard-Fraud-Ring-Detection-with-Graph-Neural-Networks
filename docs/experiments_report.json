@@ -1,0 +1,314 @@
+{
+  "git_commit": "6f94b23",
+  "environment": {
+    "python": "3.11.17",
+    "torch": "2.5.1",
+    "torch-geometric": "2.8.1",
+    "xgboost": "3.2.0",
+    "scikit-learn": "1.9.1",
+    "pandas": "2.3.3",
+    "numpy": "2.4.6",
+    "networkx": "3.6.1"
+  },
+  "seed": 42,
+  "scope_note": "Experiments use internal synthetic generators (legacy and hard-negative) plus schema-fidelity adapter fixtures; NOT real-world bank datasets.",
+  "experiment_1_shortcut_ablation": {
+    "legacy_simulator": {
+      "tabular_all": {
+        "pr_auc": 0.16495,
+        "roc_auc": 0.7038,
+        "recall_at_1pct_fpr": 0.0,
+        "brier_score": 0.20237
+      },
+      "tabular_no_channel": {
+        "pr_auc": 0.1366,
+        "roc_auc": 0.6209,
+        "recall_at_1pct_fpr": 0.0,
+        "brier_score": 0.23049
+      },
+      "full_all": {
+        "pr_auc": 0.98665,
+        "roc_auc": 0.99863,
+        "recall_at_1pct_fpr": 0.92105,
+        "brier_score": 0.00959
+      },
+      "full_no_channel": {
+        "pr_auc": 0.97813,
+        "roc_auc": 0.99758,
+        "recall_at_1pct_fpr": 0.92105,
+        "brier_score": 0.01635
+      },
+      "full_no_device": {
+        "pr_auc": 0.92895,
+        "roc_auc": 0.98596,
+        "recall_at_1pct_fpr": 0.71053,
+        "brier_score": 0.02156
+      },
+      "full_no_graph_struct": {
+        "pr_auc": 0.16495,
+        "roc_auc": 0.7038,
+        "recall_at_1pct_fpr": 0.0,
+        "brier_score": 0.20237
+      },
+      "tabular_shuffled_channel_diag": {
+        "pr_auc": 0.15158,
+        "roc_auc": 0.63406,
+        "recall_at_1pct_fpr": 0.07895,
+        "brier_score": 0.19596
+      }
+    },
+    "hard_negative_channel_diversified": {
+      "tabular_all": {
+        "pr_auc": 0.07064,
+        "roc_auc": 0.52727,
+        "recall_at_1pct_fpr": 0.0,
+        "brier_score": 0.13663
+      },
+      "tabular_no_channel": {
+        "pr_auc": 0.12174,
+        "roc_auc": 0.53678,
+        "recall_at_1pct_fpr": 0.06667,
+        "brier_score": 0.14385
+      },
+      "full_all": {
+        "pr_auc": 0.99892,
+        "roc_auc": 0.99992,
+        "recall_at_1pct_fpr": 1.0,
+        "brier_score": 0.02399
+      },
+      "full_no_channel": {
+        "pr_auc": 1.0,
+        "roc_auc": 1.0,
+        "recall_at_1pct_fpr": 1.0,
+        "brier_score": 0.0019
+      },
+      "full_no_device": {
+        "pr_auc": 0.98437,
+        "roc_auc": 0.99836,
+        "recall_at_1pct_fpr": 0.96667,
+        "brier_score": 0.00678
+      },
+      "full_no_graph_struct": {
+        "pr_auc": 0.07064,
+        "roc_auc": 0.52727,
+        "recall_at_1pct_fpr": 0.0,
+        "brier_score": 0.13663
+      },
+      "tabular_shuffled_channel_diag": {
+        "pr_auc": 0.1002,
+        "roc_auc": 0.56827,
+        "recall_at_1pct_fpr": 0.03333,
+        "brier_score": 0.14205
+      }
+    }
+  },
+  "experiment_2_graph_representations": {
+    "homog_bidir_graphsage_graph_only": {
+      "roc_auc": 0.99823,
+      "pr_auc": 0.98761,
+      "f1": 0.90667,
+      "precision": 0.97143,
+      "recall": 0.85,
+      "recall_at_1pct_fpr": 0.95,
+      "recall_at_5pct_fpr": 1.0,
+      "precision_at_2pct_budget": 1.0,
+      "recall_at_2pct_budget": 0.15,
+      "alerts_per_1k": 113.64,
+      "brier_score": 0.0136,
+      "ece": 0.03165,
+      "threshold": 0.5
+    },
+    "homog_directed_rgcn_graph_only": {
+      "roc_auc": 0.99487,
+      "pr_auc": 0.96866,
+      "f1": 0.88,
+      "precision": 0.94286,
+      "recall": 0.825,
+      "recall_at_1pct_fpr": 0.825,
+      "recall_at_5pct_fpr": 1.0,
+      "precision_at_2pct_budget": 1.0,
+      "recall_at_2pct_budget": 0.15,
+      "alerts_per_1k": 113.64,
+      "brier_score": 0.02021,
+      "ece": 0.04113,
+      "threshold": 0.5
+    },
+    "hetero_typed_directed_sage_graph_only": {
+      "roc_auc": 0.99571,
+      "pr_auc": 0.97458,
+      "f1": 0.88312,
+      "precision": 0.91892,
+      "recall": 0.85,
+      "recall_at_1pct_fpr": 0.85,
+      "recall_at_5pct_fpr": 0.975,
+      "precision_at_2pct_budget": 1.0,
+      "recall_at_2pct_budget": 0.15,
+      "alerts_per_1k": 120.13,
+      "brier_score": 0.01865,
+      "ece": 0.02346,
+      "threshold": 0.5
+    }
+  },
+  "experiment_3_ring_discovery": {
+    "train_candidates": 292,
+    "train_positive_candidates": 27,
+    "val_candidates": 276,
+    "val_positive_candidates": 9,
+    "ranker_calibration_status": "calibrated_platt",
+    "heuristic_stage1_only": {
+      "ground_truth_fraud_rings": 4,
+      "ground_truth_hard_negatives": 4,
+      "candidates_generated": 283,
+      "candidates_raised": 47,
+      "score_threshold": 0.35,
+      "ring_recall": 0.75,
+      "ring_precision": 0.14894,
+      "candidate_purity": 0.14894,
+      "member_entity_precision_mean": 0.78964,
+      "member_entity_recall_mean": 0.80952,
+      "tx_coverage_mean": 0.69048,
+      "time_to_first_detection_minutes_mean": 145.36,
+      "time_to_first_detection_minutes_median": 135.56,
+      "duplicate_overlap_rate": 0.57143,
+      "false_candidate_groups": 40,
+      "false_candidates_on_hard_negatives": 3
+    },
+    "supervised_stage2_ranker": {
+      "ground_truth_fraud_rings": 4,
+      "ground_truth_hard_negatives": 4,
+      "candidates_generated": 283,
+      "candidates_raised": 16,
+      "score_threshold": 0.2,
+      "ring_recall": 0.5,
+      "ring_precision": 0.1875,
+      "candidate_purity": 0.1875,
+      "member_entity_precision_mean": 1.0,
+      "member_entity_recall_mean": 0.83333,
+      "tx_coverage_mean": 0.83333,
+      "time_to_first_detection_minutes_mean": 107.81,
+      "time_to_first_detection_minutes_median": 107.81,
+      "duplicate_overlap_rate": 0.33333,
+      "false_candidate_groups": 13,
+      "false_candidates_on_hard_negatives": 0,
+      "val_selected_threshold": 0.2,
+      "candidate_pr_auc": 0.20704,
+      "candidate_roc_auc": 0.93582
+    }
+  },
+  "experiment_4_adapter_validation": {
+    "paysim_fixture_report": {
+      "source_system": "paysim",
+      "total_rows": 4,
+      "valid_events": 4,
+      "rejected_rows": 0,
+      "capabilities": {
+        "graph_capable": true,
+        "tabular_capable": true,
+        "has_device_id": false,
+        "has_merchant_id": true,
+        "has_account_transfers": true,
+        "has_ring_labels": false,
+        "has_real_timestamps": false
+      },
+      "missing_rates": {
+        "device_id": 1.0,
+        "merchant_id": 0.75,
+        "target_account_id": 0.25,
+        "channel_unknown": 0.5,
+        "currency_unknown": 1.0,
+        "label_unknown": 0.0,
+        "ring_id": 1.0
+      },
+      "label_counts": {
+        "positive": 2,
+        "negative": 2
+      },
+      "currency_counts": {
+        "UNK": 4
+      },
+      "channel_counts": {
+        "p2p_transfer": 1,
+        "unknown": 2,
+        "mobile_app": 1
+      },
+      "event_type_counts": {
+        "p2p_transfer": 1,
+        "cash_withdrawal": 1,
+        "purchase": 1,
+        "cash_in": 1
+      },
+      "unique_accounts": 6,
+      "unique_devices": 0,
+      "unique_merchants": 1,
+      "unique_rings": 0,
+      "duplicate_event_ids": 0,
+      "out_of_order_events": 0,
+      "warnings": [
+        "PaySim timestamps are hourly simulation steps anchored to origin_time (2026-01-01T00:00:00+00:00); not real wall-clock timestamps.",
+        "PaySim provides no device_id or ring_id labels; both remain None.",
+        "PaySim is synthetic mobile-money data; verify source license before redistribution.",
+        "No device_id observed in source; device nodes/edges are omitted.",
+        "4/4 events lack explicit ISO currency ('UNK')."
+      ],
+      "metadata": {
+        "timestamps_are_relative_steps": true,
+        "origin_time_utc": "2026-01-01T00:00:00+00:00",
+        "license_warning": "code repo GPL-3.0; verify dataset terms separately"
+      }
+    },
+    "amlsim_fixture_report": {
+      "source_system": "amlsim",
+      "total_rows": 4,
+      "valid_events": 4,
+      "rejected_rows": 0,
+      "capabilities": {
+        "graph_capable": true,
+        "tabular_capable": true,
+        "has_device_id": false,
+        "has_merchant_id": false,
+        "has_account_transfers": true,
+        "has_ring_labels": true,
+        "has_real_timestamps": true
+      },
+      "missing_rates": {
+        "device_id": 1.0,
+        "merchant_id": 1.0,
+        "target_account_id": 0.0,
+        "channel_unknown": 0.0,
+        "currency_unknown": 1.0,
+        "label_unknown": 0.0,
+        "ring_id": 0.25
+      },
+      "label_counts": {
+        "positive": 3,
+        "negative": 1
+      },
+      "currency_counts": {
+        "UNK": 4
+      },
+      "channel_counts": {
+        "p2p_transfer": 4
+      },
+      "event_type_counts": {
+        "p2p_transfer": 4
+      },
+      "unique_accounts": 5,
+      "unique_devices": 0,
+      "unique_merchants": 0,
+      "unique_rings": 1,
+      "duplicate_event_ids": 0,
+      "out_of_order_events": 0,
+      "warnings": [
+        "AMLSim is a synthetic multi-agent banking simulator, not real-world fraud data.",
+        "AMLSim ALERT_ID values are stored only in ring_id/scenario_id for evaluation, never fed as model features.",
+        "No device_id observed in source; device nodes/edges are omitted.",
+        "4/4 events lack explicit ISO currency ('UNK')."
+      ],
+      "metadata": {
+        "timestamps_are_relative_steps": false,
+        "origin_time_utc": "2026-01-01T00:00:00+00:00",
+        "license_note": "IBM AMLSim repo Apache-2.0; verify generated output terms"
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Multi-seed benchmark runner generating reproducible comparison tables in docs/benchmarks.md."""
+"""Multi-seed honest benchmark runner generating simulator reports in docs/benchmarks.md."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from graphguard.config import load_app_config
 from graphguard.data.generator import events_from_dataframe, generate_synthetic_transactions
 from graphguard.data.splitter import temporal_split
 from graphguard.models.pipeline import train_and_evaluate
+from graphguard.models.provenance import get_environment_versions, get_git_commit
 
 
 def run_benchmarks(seeds: list[int], config_path: str, out_md: Path) -> dict[str, Any]:
@@ -26,7 +27,6 @@ def run_benchmarks(seeds: list[int], config_path: str, out_md: Path) -> dict[str
         artifact_dir = Path("artifacts") / f"bench_seed_{seed}"
         res = train_and_evaluate(cfg, artifact_dir=artifact_dir)
 
-        # Measure real-time scoring latency on warmed test split
         df = generate_synthetic_transactions(cfg.data)
         sp = temporal_split(
             df,
@@ -43,54 +43,85 @@ def run_benchmarks(seeds: list[int], config_path: str, out_md: Path) -> dict[str
         per_seed.append(
             {
                 "seed": seed,
+                "calibration_status": res.metrics["calibration_status"],
                 "models": res.metrics["models"],
                 "p50_latency_ms": round(float(np.percentile(lats, 50)), 3),
                 "p95_latency_ms": round(float(np.percentile(lats, 95)), 3),
             }
         )
 
-    model_names = ("tabular_xgboost", "gnn_only", "gnn_xgboost")
+    model_names = (
+        "rule_baseline",
+        "tabular_xgboost",
+        "graph_features_xgboost",
+        "tabular_plus_graph_features_xgboost",
+        "graphsage_graph_only",
+        "graphsage_plus_tabular",
+        "gnn_xgboost",
+    )
     agg: dict[str, dict[str, float]] = {}
     for mname in model_names:
         agg[mname] = {}
-        for metric in ("roc_auc", "pr_auc", "f1", "recall_at_1pct_fpr", "recall_at_5pct_fpr"):
-            vals = [entry["models"][mname][metric] for entry in per_seed]
-            agg[mname][f"{metric}_mean"] = round(float(np.mean(vals)), 4)
-            agg[mname][f"{metric}_std"] = round(float(np.std(vals)), 4)
+        for metric in (
+            "roc_auc",
+            "pr_auc",
+            "f1",
+            "recall_at_1pct_fpr",
+            "brier_score",
+            "ece",
+        ):
+            vals = [
+                entry["models"][mname][metric] for entry in per_seed if mname in entry["models"]
+            ]
+            if vals:
+                agg[mname][f"{metric}_mean"] = round(float(np.mean(vals)), 4)
+                agg[mname][f"{metric}_std"] = round(float(np.std(vals)), 4)
 
     p50_mean = round(float(np.mean([e["p50_latency_ms"] for e in per_seed])), 2)
     p95_mean = round(float(np.mean([e["p95_latency_ms"] for e in per_seed])), 2)
+    env = get_environment_versions()
 
     lines = [
-        "# GraphGuard Benchmarks",
+        "# GraphGuard Benchmarks (Synthetic Simulator Results)",
         "",
-        f"Evaluated across seeds `{seeds}` on strictly chronological splits "
-        f"(train {base_cfg.data.train_ratio:.0%} / val {base_cfg.data.val_ratio:.0%} / "
-        f"test {base_cfg.data.test_ratio:.0%}).",
+        "> **Scope Warning:** Metrics below come from GraphGuard's internal synthetic "
+        "pattern generator (`configs/default.yaml`). They verify simulator separability "
+        "and pipeline correctness — **not** real-world banking fraud performance.",
         "",
-        "## Model Comparison (Mean ± Std across seeds)",
+        f"- **Git commit:** `{get_git_commit()}`",
+        f"- **Seeds:** `{seeds}`",
+        f"- **Split:** chronological {base_cfg.data.train_ratio:.0%} / "
+        f"{base_cfg.data.val_ratio:.0%} / {base_cfg.data.test_ratio:.0%}",
+        f"- **Environment:** Python `{env['python']}`, torch `{env['torch']}`, "
+        f"PyG `{env['torch-geometric']}`, xgboost `{env['xgboost']}`",
         "",
-        "| Model | ROC-AUC | PR-AUC | F1 | Recall@1%FPR | Recall@5%FPR |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: |",
+        "## Model Comparison — Legacy Synthetic Fixture (Mean ± Std)",
+        "",
+        "| Model | ROC-AUC | PR-AUC | F1 | Recall@1%FPR | Brier | ECE |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for mname in model_names:
         m = agg[mname]
+        if not m:
+            continue
         lines.append(
             f"| `{mname}` | "
             f"{m['roc_auc_mean']:.4f} ± {m['roc_auc_std']:.4f} | "
             f"{m['pr_auc_mean']:.4f} ± {m['pr_auc_std']:.4f} | "
             f"{m['f1_mean']:.4f} ± {m['f1_std']:.4f} | "
             f"{m['recall_at_1pct_fpr_mean']:.4f} ± {m['recall_at_1pct_fpr_std']:.4f} | "
-            f"{m['recall_at_5pct_fpr_mean']:.4f} ± {m['recall_at_5pct_fpr_std']:.4f} |"
+            f"{m['brier_score_mean']:.4f} ± {m['brier_score_std']:.4f} | "
+            f"{m['ece_mean']:.4f} ± {m['ece_std']:.4f} |"
         )
 
     lines.extend(
         [
             "",
-            "## Online Inference Latency (CPU, Warmed Sliding Graph)",
+            "## Local CPU Scoring Latency (Single-Process, Warmed Sliding Graph)",
             "",
             f"- **p50 latency:** `{p50_mean} ms / tx`",
             f"- **p95 latency:** `{p95_mean} ms / tx`",
+            "- Measured on local dev CPU; not a concurrent multi-worker load test.",
             "",
             "## Per-Seed Breakdown",
             "",

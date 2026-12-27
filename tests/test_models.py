@@ -50,7 +50,9 @@ def test_training_and_artifact_reload(tmp_path: Path) -> None:
     assert hybrid_roc >= 0.85
 
     loaded = load_artifacts(artifact_dir)
-    assert loaded.model_version == "0.1.0"
+    assert loaded.model_version == "0.2.0"
+    assert loaded.verified_files is not None
+    assert "gnn_model.pt" in loaded.verified_files
 
     # Score one test transaction via loaded artifacts
     df = generate_synthetic_transactions(cfg.data)

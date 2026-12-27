@@ -290,24 +290,35 @@ def dataframe_from_events(events: list[TransactionEvent]) -> pd.DataFrame:
     df = pd.DataFrame.from_records(records)
     if df.empty:
         return df
-    df["channel"] = df["channel"].astype(str)
-    df["ring_type"] = df["ring_type"].astype(str)
+    for col in ("channel", "ring_type", "event_type", "status", "label_source"):
+        if col in df.columns:
+            df[col] = df[col].astype(str)
     df = df.sort_values(["timestamp", "transaction_id"], kind="mergesort").reset_index(drop=True)
     return df
+
+
+_NULLABLE_EVENT_FIELDS = (
+    "ingested_at",
+    "merchant_id",
+    "target_account_id",
+    "device_id",
+    "amount_normalised",
+    "fx_rate_source",
+    "fx_rate_time",
+    "is_fraud",
+    "label_effective_time",
+    "ring_id",
+    "scenario_id",
+)
 
 
 def events_from_dataframe(df: pd.DataFrame) -> list[TransactionEvent]:
     """Validate and convert a DataFrame back into TransactionEvent objects."""
     events: list[TransactionEvent] = []
     for row in df.to_dict(orient="records"):
-        if pd.isna(row.get("merchant_id")):
-            row["merchant_id"] = None
-        if pd.isna(row.get("target_account_id")):
-            row["target_account_id"] = None
-        if pd.isna(row.get("ring_id")):
-            row["ring_id"] = None
-        if pd.isna(row.get("is_fraud")):
-            row["is_fraud"] = None
+        for col in _NULLABLE_EVENT_FIELDS:
+            if col in row and pd.isna(row[col]):
+                row[col] = None
         events.append(TransactionEvent.model_validate(row))
     return events
 

@@ -88,17 +88,38 @@ def test_temporal_split_prevents_leakage_and_preserves_rings_across_splits() -> 
     assert split.test["is_fraud"].sum() > 0
 
 
-def test_csv_adapter_kaggle_and_missing_file(tmp_path: Path) -> None:
-    csv_file = tmp_path / "kaggle_like.csv"
-    csv_file.write_text(
+def test_csv_adapter_rejects_fabricated_ids_and_ingests_valid(tmp_path: Path) -> None:
+    kaggle_csv = tmp_path / "kaggle_like.csv"
+    kaggle_csv.write_text(
         "Time,Amount,Class\n10.0,45.5,0\n120.0,180.0,1\n",
         encoding="utf-8",
     )
-    events = load_transactions_from_csv(csv_file)
+    # Graph adapter must refuse to fabricate synthetic account/device IDs
+    with pytest.raises(ValueError, match="account_id"):
+        load_transactions_from_csv(kaggle_csv)
+
+    # Proper tabular-only ingestion explicitly sets graph_capable=False
+    from graphguard.data.csv_adapter import load_tabular_csv_with_report
+
+    df_tab, report = load_tabular_csv_with_report(kaggle_csv)
+    assert len(df_tab) == 2
+    assert report.capabilities["graph_capable"] is False
+    assert report.capabilities["tabular_capable"] is True
+
+    # Valid canonical graph CSV preserves missing device_id as None and unknown channel
+    valid_csv = tmp_path / "valid.csv"
+    valid_csv.write_text(
+        "transaction_id,timestamp,account_id,merchant_id,amount,channel,is_fraud\n"
+        "t1,2026-01-01T00:00:00Z,a1,m1,45.5,weird_channel,0\n"
+        "t2,2026-01-01T00:02:00Z,a2,m1,180.0,ecommerce,\n",
+        encoding="utf-8",
+    )
+    events = load_transactions_from_csv(valid_csv)
     assert len(events) == 2
+    assert events[0].device_id is None
+    assert events[0].channel.value == "unknown"
     assert events[0].is_fraud is False
-    assert events[1].is_fraud is True
-    assert events[1].amount == 180.0
+    assert events[1].is_fraud is None
 
     with pytest.raises(FileNotFoundError):
         load_transactions_from_csv(tmp_path / "missing.csv")

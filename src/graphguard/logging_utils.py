@@ -1,8 +1,9 @@
-"""Logging setup and deterministic identifier hashing utilities."""
+"""Logging setup and keyed HMAC-SHA256 pseudonymization utilities."""
 
 from __future__ import annotations
 
 import hashlib
+import hmac
 import logging
 import sys
 
@@ -24,6 +25,16 @@ def get_logger(name: str, level: str = "INFO") -> logging.Logger:
 
 
 def hash_entity_id(raw_id: str, salt: str, prefix: str = "") -> str:
-    """Return a deterministic pseudonymized entity identifier."""
-    digest = hashlib.sha256(f"{salt}:{raw_id}".encode()).hexdigest()[:16]
+    """Return a deterministic keyed HMAC-SHA256 pseudonymized entity identifier.
+
+    Re-identification mappings must remain outside the model-serving process.
+    """
+    digest = hmac.new(
+        salt.encode("utf-8"),
+        raw_id.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()[:16]
     return f"{prefix}{digest}" if prefix else digest
+
+
+pseudonymize_entity_id = hash_entity_id

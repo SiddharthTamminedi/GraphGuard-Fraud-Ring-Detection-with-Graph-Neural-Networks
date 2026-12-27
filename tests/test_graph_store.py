@@ -112,7 +112,10 @@ def test_shared_device_and_cycle_features_plus_pyg_conversion() -> None:
     feat_map = dict(zip(TX_GRAPH_FEATURE_NAMES, feats.tolist(), strict=True))
     assert feat_map["dev_shared_accounts"] >= 3.0
     assert feat_map["shared_device_2hop_accounts"] >= 2.0
-    assert feat_map["local_cycle_3_4_count"] >= 1.0
+    assert feat_map["undirected_short_cycle_count"] >= 1.0
+    assert feat_map["directed_transfer_cycle_count"] >= 1.0
+    assert feat_map["directed_temporal_mule_cycle_count"] >= 1.0
+    assert 0.0 <= feat_map["simple_directed_density"] <= 1.0
 
     pyg = subgraph_to_pyg(sub)
     assert pyg.data.x.shape[1] == len(NODE_FEATURE_NAMES)
